@@ -2,8 +2,8 @@
 
 ## Overview
 
-The typical Spack installation keeps everything in one place under the $spack location, typically where the Spack git repo was cloned. 
-Proceeding this way is easy and convenient but also prone to introducing errors into production modules. 
+The typical Spack installation keeps everything in one place under the $spack location, typically where the Spack git repo was cloned.
+Proceeding this way is easy and convenient but also prone to introducing errors into production modules.
 A better approach is to set up prod and devel environments where devel can install packages into a view and, after testing, publish those packages to a "build cache" for consumption by other environments such as prod or even by users in their own local Spack install.
 The prod environment would be tasked with creating modules for users based on the cached binaries.
 Both building in devel and refreshing modules in prod could be automated with CI/CD (Jenkins for example).
@@ -14,15 +14,20 @@ Note: This document will not cover installing packages as "Docker" images to an 
 Installation of Spack is done using the typical git clone and then creating environments.
 
 ```shell
-git clone --branch=releases/v0.23 https://github.com/spack/spack.git 
+git clone --branch=releases/v0.23 https://github.com/spack/spack.git
 # this is the latest release until v1.0 is release in June 2025
 source spack/share/spack/setup-env.sh
 spack env create devel
 spack env create prod
 ```
 
-The spack.yaml configuration files need to be modified once the environments are created.  See below for specifics.  In the configuration files $spack refers to the root directory of Spack, this is 
-/software/spack/spack on Coeus and Orca clusters.  The root directory can also be set using the SPACK_ROOT environment variable.
+The spack.yaml configuration files need to be modified once the environments are created.  See below for specifics.  In the configuration files $spack refers to the root directory of Spack, this is
+/software/spack/spack on Coeus and Orca clusters.
+The root directory can also be set using the SPACK_ROOT environment variable.
+
+**Note:** The dev and prod configurations described below could be created on
+separate servers in order to fully protect the production installation accessed
+by users with modules.
 
 ## Development (devel) configuration and use
 
@@ -112,7 +117,7 @@ spack:
               OMPI_MCA_btl: self,vader
               PSM2_MULTI_EP: '0'
 ```
-Things to note, there is a different path for modules than the default given in modules.yaml, and the default compiler is the Rocky Linux provided gcc@11.5.0.  There is an override in the view for icu4c due to name conflicts that were encountered. 
+Things to note, there is a different path for modules than the default given in modules.yaml, and the default compiler is the Rocky Linux provided gcc@11.5.0.  There is an override in the view for icu4c due to name conflicts that were encountered.
 ## Build Cache
 ### GPG
 
@@ -123,7 +128,7 @@ spack gpg create spack help-rc@pdx.edu
 ```
 ### Paths
 
-Chose a globally accessible location in NFS for the build cache directory, 
+Chose a globally accessible location in NFS for the build cache directory,
 such as /software/spack/cache.
 
 Then create/update the cache.
@@ -135,7 +140,7 @@ spack buildcache push --with-build-dependencies /software/spack/cache
 
 ## System Config
 
-Make sure 
+Make sure
   libstdc++-static-11.5.0-5.el9_5.x86_64
 is installed (it is not installed normally).
 
