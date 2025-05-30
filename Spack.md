@@ -27,7 +27,8 @@ The root directory can also be set using the SPACK_ROOT environment variable.
 
 **Note:** The dev and prod configurations described below could be created on
 separate servers in order to fully protect the production installation accessed
-by users with modules.
+by users with modules.  This assumes a shared space for the build cache.  In an
+ideal world the build cache would be copied to an artifact repository such as Nexus.
 
 ## Development (devel) configuration and use
 
