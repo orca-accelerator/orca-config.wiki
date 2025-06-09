@@ -2,3 +2,4 @@ Wiki for documentation for the configuration of the [Orca cluster](https://orca.
 Configuration files can be found in the [orca-config](https://github.com/orca-accelerator/orca-config) repo.
 
 * [Spack](Spack)
+* [XDMoD](XDMoD)
