@@ -24,6 +24,40 @@ mariadb-10.5.27-1.el9_5.x86_64 \
 mariadb-server-10.5.27-1.el9_5.x86_64
 ```
 Then follow the setup guide [here](https://open.xdmod.org/11.0/configuration.html).
+```
+========================================================================
+Open XDMoD Setup
+========================================================================
+
+1) General Settings
+2) Database Settings
+3) Organization
+4) Resources
+5) Create Admin User
+6) Hierarchy
+7) Data Warehouse Batch Export
+8) Automatically Check for Updates
+q) Quit
+
+Select an option (1, 2, 3, 4, 5, 6, 7, 8, q): 
+
+```
+
+### Cluster Configuration
+
+During the setup process you will need to identify the clusters that where data will be collected.  In the menu shown above, number four is where cluster resources are defined.
+```
+========================================================================
+Resources Setup
+========================================================================
+
+1) Add a new resource
+2) List entered resources
+s) Save (and return to main menu)
+
+Select an option (1, 2, s): 
+```
+When defining a resource you will need define the type of resource, probably HPC.  Also you will need to give it name, this name will be used to identify the resource where data was collected for the "shred" step.  The next part of the configuration defines how many and what type of resources are available, i.e. CPU versus GPU.
 
 ### Scripts
 On each cluster, scripts are stored in /cluster/xdmod, these are the collection and ingestion scripts, i.e. collect, and ingest.  The scripts can be installed by 
