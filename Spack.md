@@ -228,6 +228,25 @@ spack module lmod refresh --delete-tree
 spack mirror list
 # remove the package from the listed mirror path
 ```
+### Perl Modules
+
+Some systems such as [GBS-SNP-CROP](https://github.com/halelab/GBS-SNP-CROP)
+require several specialized Perl modules, such as 
+``` Perl
+use Parallel::Forkmanager;
+```
+These Perl modules are installed separately with Spack as in
+``` script
+spack add perl-parallel-forkmanager perl-list-moreutils perl-moo
+spack install
+```
+The resulting modules need to be added the module file as dependencies.
+``` lua
+depends_on("perl-list-moreutils")
+depends_on("perl-parallel-forkmanager")
+depends_on("perl-moo")
+```
+This is one example, there may be many other systems that may require other Perl modules.
 
 ## References
 
