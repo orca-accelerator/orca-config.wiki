@@ -1,9 +1,12 @@
 # Spack configuration for devel and prod
 
+_Updated 07/21/2025 for v1.0_
+
 ## Overview
 
-The typical Spack installation keeps everything in one place under the $spack location, typically where the Spack git repo was cloned.
-Proceeding this way is easy and convenient but also prone to introducing errors into production modules.
+The typical Spack installation keeps everything in one place under the $spack location, typically where the Spack git repo was cloned.  With version 1.0 a substantial amount of code is also stored in ~/.spack when an
+environment is created.  **Note: ~/.spack from a previous release is not compatible with v1.0, ~/.spack must be removed before creating an environment in Spack v1.0.**
+Working within the main Spack path is prone to error and possibly overwriting packages currently in use.
 A better approach is to set up prod and devel environments where devel can install packages into a view and, after testing, publish those packages to a "build cache" for consumption by other environments such as prod or even by users in their own local Spack install.
 The prod environment would be tasked with creating modules for users based on the cached binaries.
 Both building in devel and refreshing modules in prod could be automated with CI/CD (Jenkins for example).
@@ -11,11 +14,10 @@ Note: This document will not cover installing packages as "Docker" images to an 
 
 ## Installation
 
-Installation of Spack is done using the typical git clone and then creating environments.
+Installation of Spack is done using the typical git clone and then creating environments.  **Note: The ~/.spack directory should be deleted if upgrading to v1.0 from a previous version.**
 
 ```shell
-git clone --branch=releases/v0.23 https://github.com/spack/spack.git
-# this is the latest release until v1.0 is release in June 2025
+git clone --branch=releases/v1.0 https://github.com/spack/spack.git
 source spack/share/spack/setup-env.sh
 spack env create devel
 spack env create prod
@@ -25,7 +27,7 @@ The spack.yaml configuration files need to be modified once the environments are
 /software/spack/spack on Coeus and Orca clusters.
 The root directory can also be set using the SPACK_ROOT environment variable.
 
-**Note:** The dev and prod configurations described below could be created on
+**Note:** The devel and prod configurations described below could be created on
 separate servers in order to fully protect the production installation accessed
 by users with modules.  This assumes a shared space for the build cache.  In an
 ideal world the build cache would be copied to an artifact repository such as Nexus.
@@ -44,24 +46,28 @@ Then replace spack.yaml with this configuration.
 # It describes a set of packages to be installed, along with
 # configuration settings.
 spack:
-  view:
-    icu4c:
-      root: /workspace/spack/spack/var/spack/environments/devel/.spack-env/view
-      select: [^icu4c]
-      projections:
-        all: '{name}/{version}-{compiler.name}'
-      link: all
-      link_type: symlink
-  concretizer:
-    unify: when_possible
+  # add package specs to the `specs` list
   compilers:
   - compiler:
-      spec: gcc@=11.5.0
+      spec: gcc@=13.2.0
       paths:
-        cc: /usr/bin/gcc
-        cxx: /usr/bin/g++
-        f77: /usr/bin/gfortran
-        fc: /usr/bin/gfortran
+        cc: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/gcc
+        cxx: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/g++
+        f77: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/gfortran
+        fc: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/gfortran
+      flags: {}
+      operating_system: rocky9
+      target: x86_64
+      modules: []
+      environment: {}
+      extra_rpaths: []
+  - compiler:
+      spec: gcc@=12.2.0
+      paths:
+        cc: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/gcc
+        cxx: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/g++
+        f77: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/gfortran
+        fc: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/gfortran
       flags: {}
       operating_system: rocky9
       target: x86_64
@@ -70,28 +76,94 @@ spack:
       extra_rpaths: []
   packages:
     all:
-      compiler: [gcc@11.5.0]
+      target: [x86_64_v4]
+    gcc:
+      buildable: false
+      externals:
+      - spec: gcc@13.2.0 languages='c,c++,fortran'
+        prefix: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl
+        extra_attributes:
+          compilers:
+            c: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/gcc
+            cxx: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/g++
+            fortran: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/gfortran
+      - spec: gcc@12.2.0 languages='c,c++,fortran'
+        prefix: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx
+        extra_attributes:
+          compilers:
+            c: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/gcc
+            cxx: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/g++
+            fortran: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/gfortran
+    slurm:
+      externals:
+      - spec: slurm@23.11.10
+        prefix: /usr
+      buildable: false
+    libglx:
+      require: [opengl]
+    opengl:
+      buildable: false
+      externals:
+      - prefix: /usr
+        spec: opengl@4.6
+        #hwloc:
+        #  buildable: false
+        #  externals:
+        #  - spec: hwloc@2.10.0
+        #    prefix: /software/builds/hwloc/2.10.0
+        #pmix:
+        #  buildable: false
+        #  externals:
+        #  - spec: pmix@5.0.3
+        #    prefix: /software/builds/pmix/5.0.3
+        #ucx:
+        #  buildable: false
+        #  externals:
+        #  - spec: ucx@1.16.0
+        #    prefix: /software/builds/ucx/1.16.0
+  # Software specs go here
   specs:
   - gcc@13.2.0
   - gcc@12.2.0
-  - r@4.4.1
+  - cmake@3.27.9
+  - openmpi@4.1.4 cuda=true fabrics=ucx schedulers=slurm
+  - openmpi@5.0.3 cuda=true fabrics=ucx schedulers=slurm
+  - cuda@11.8.0
+  - cuda@12.4.0
+  - julia@1.10.2
+  - go@1.24.4
+  - openblas@0.3.26
+  - mpich@4.2.1 cuda=true slurm=true
+  - apptainer@1.1.9 suid=false
+  - python@3.13.5
+  - hpl@2.3 ^openblas threads=openmp
+  - php
+  - blas
+  - hpcg@3.1
+  - py-notebook@6.5.4
+  - r@4.5.1
+  - wps
+  - wrf
+  view: true
+  concretizer:
+    unify: when_possible
+  # LMOD module configuration
   modules:
     default:
       enable:
       - lmod
       roots:
-        # module path for testing, not accessible to users
-        lmod: /workspace/spack/spack/var/spack/environments/devel/modules
+        lmod: /scratch/spack/modules
       lmod:
         hierarchy: []
         core_compilers:
-        - gcc@11.5.0
+        - gcc@13.2.0
+        - gcc@12.2.0
         hide_implicits: true
         hash_length: 0
         projections:
           all: '{name}/{version}-{compiler.name}-{compiler.version}'
           gcc: '{name}/{version}'
-          ncl: '{name}/{version}'
         cuda:
           environment:
             prepend_path:
@@ -100,23 +172,10 @@ spack:
           environment:
             prepend_path:
               LD_LIBRARY_PATH: '{prefix}/lib64'
-        netcdf-c:
-          environment:
-            prepend_path:
-              LD_LIBRARY_PATH: '{prefix}/lib64'
-        netcdf-fortran:
-          environment:
-            prepend_path:
-              LD_LIBRARY_PATH: '{prefix}/lib'
-        netcdf-cxx4:
-          environment:
-            prepend_path:
-              LD_LIBRARY_PATH: '{prefix}/lib64'
         openmpi:
           environment:
             set:
-              OMPI_MCA_btl: self,vader
-              PSM2_MULTI_EP: '0'
+              PMIX_MCA_psec: ^munge
 ```
 Things to note, there is a different path for modules than the default given in modules.yaml, and the default compiler is the Rocky Linux provided gcc@11.5.0.  There is an override in the view for icu4c due to name conflicts that were encountered.
 ## Build Cache
@@ -130,13 +189,18 @@ spack gpg create spack help-rc@pdx.edu
 ### Paths
 
 Chose a globally accessible location in NFS for the build cache directory,
-such as /software/spack/cache.
+such as /software/spack/cache.  An artifact repository will also work well, 
+such as Sonatype Nexus.
 
 Then create/update the cache.
 ```shell
 spack env deactivate
 spack env activate devel
 spack buildcache push --with-build-dependencies /software/spack/cache
+```
+or, after creating a repository on Nexus
+```shell
+spack buildcache push --with-build-dependencies http://localhost:8081/repository/spack/
 ```
 
 ## System Config
