@@ -39,7 +39,7 @@ Activate the environment that was created above.
 spack env activate devel
 ```
 
-Then replace spack.yaml with this configuration.
+Then replace spack.yaml with this configuration.  Note the different configuration for view, giving a path and a projection containing the hash.  This projection avoids errors from duplicate packages.  Duplicate packages can creep into the environment due to specific versions in the spack.yaml specs.  Avoid specific versions unless needed for some external application.
 ```yaml
 # This is a Spack Environment file.
 #
@@ -144,38 +144,42 @@ spack:
   - r@4.5.1
   - wps
   - wrf
-  view: true
+  view:
+    devel:
+      root: /software/spack/views/devel
+      projections:
+        all: "{name}-{version}-{compiler.name}-{compiler.version}-{hash}"
   concretizer:
     unify: when_possible
-  # LMOD module configuration
-  modules:
-    default:
-      enable:
-      - lmod
-      roots:
-        lmod: /scratch/spack/modules
-      lmod:
-        hierarchy: []
-        core_compilers:
-        - gcc@13.2.0
-        - gcc@12.2.0
-        hide_implicits: true
-        hash_length: 0
-        projections:
-          all: '{name}/{version}-{compiler.name}-{compiler.version}'
-          gcc: '{name}/{version}'
-        cuda:
-          environment:
-            prepend_path:
-              LD_LIBRARY_PATH: '{prefix}/lib64'
-        gcc:
-          environment:
-            prepend_path:
-              LD_LIBRARY_PATH: '{prefix}/lib64'
-        openmpi:
-          environment:
-            set:
-              PMIX_MCA_psec: ^munge
+  # LMOD module configuration, however we want this in the prod environment
+  # modules:
+  #   default:
+  #     enable:
+  #     - lmod
+  #     roots:
+  #       lmod: /scratch/spack/modules
+  #     lmod:
+  #       hierarchy: []
+  #       core_compilers:
+  #       - gcc@13.2.0
+  #       - gcc@12.2.0
+  #       hide_implicits: true
+  #       hash_length: 0
+  #       projections:
+  #         all: '{name}/{version}-{compiler.name}-{compiler.version}'
+  #         gcc: '{name}/{version}'
+  #       cuda:
+  #         environment:
+  #           prepend_path:
+  #             LD_LIBRARY_PATH: '{prefix}/lib64'
+  #       gcc:
+  #         environment:
+  #           prepend_path:
+  #             LD_LIBRARY_PATH: '{prefix}/lib64'
+  #       openmpi:
+  #         environment:
+  #           set:
+  #             PMIX_MCA_psec: ^munge
 ```
 Things to note, there is a different path for modules than the default given in modules.yaml, and the default compiler is the Rocky Linux provided gcc@11.5.0.  There is an override in the view for icu4c due to name conflicts that were encountered.
 ## Build Cache
