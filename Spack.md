@@ -224,24 +224,45 @@ The configuration file (spack.yaml) needs to look like this.  Note, the mirror c
 spack:
   # add package specs to the `specs` list
   specs:
-  - r@4.4.1
-  - r-xml
-  - r-xml2
-  view: /software/spack/views/prod
+  - cmake
+  - openmpi@4.1.4 cuda=true fabrics=ucx schedulers=slurm
+  - openmpi@5.0.3 cuda=true fabrics=ucx schedulers=slurm
+  - cuda@11.8.0
+  - cuda@12.4.0
+  - julia@1.10.2
+  - go@1.24.4
+  - openblas
+  - mpich@4.2.1 cuda=true slurm=true
+  - apptainer@1.1.9 suid=false
+  - python@3.13.5
+  - hpl@2.3 ^openblas threads=openmp
+  - php
+  - blas
+  - hpcg@3.1
+  - py-notebook@6.5.4
+  - r@4.5.1
+  - wps
+  - wrf
+  - nco
+  view:
+    prod:
+      root: /scratch/spack/views/prod
+      projections:
+        all: "{name}-{version}-{compiler.name}-{compiler.version}-{hash}"
   concretizer:
-    unify: true
+    unify: when_possible
   mirrors:
-    cache: /software/spack/cache
+    cache: /scratch/spack/cache
   modules:
     default:
       enable:
       - lmod
       roots:
-        lmod: /software/spack/modules
+        lmod: /scratch/spack/modules
       lmod:
         hierarchy: []
         core_compilers:
-        - gcc@11.5.0
+        - gcc@13.2.0
         hide_implicits: true
         hash_length: 0
         projections:
@@ -273,6 +294,38 @@ spack:
             set:
               OMPI_MCA_btl: self,vader
               PSM2_MULTI_EP: '0'
+  packages:
+    all:
+      target: [x86_64_v4]
+    gcc:
+      buildable: false
+      externals:
+      - spec: gcc@13.2.0 languages='c,c++,fortran'
+        prefix: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl
+        extra_attributes:
+          compilers:
+            c: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/gcc
+            cxx: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/g++
+            fortran: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/gfortran
+      - spec: gcc@12.2.0 languages='c,c++,fortran'
+        prefix: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx
+        extra_attributes:
+          compilers:
+            c: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.-lpmiwnoeiudhpld6slptc37md6afktnx/bin/gcc
+            cxx: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/g++
+            fortran: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/gfortran
+    slurm:
+      externals:
+      - spec: slurm@23.11.10
+        prefix: /usr
+      buildable: false
+    libglx:
+      require: [opengl]
+    opengl:
+      buildable: false
+      externals:
+      - prefix: /usr
+        spec: opengl@4.6
 ```
 
 Packages can be added with 'spack add package' and then 'spack install package' to create the environment view.
