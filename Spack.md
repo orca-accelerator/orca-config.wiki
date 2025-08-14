@@ -40,9 +40,9 @@ spack env activate devel
 ```
 
 Then replace spack.yaml with this configuration.  Note the different configuration for view, giving a path and a projection containing the hash.  This projection avoids errors from duplicate packages.  Duplicate packages can creep into the environment due to specific versions in the spack.yaml specs.  Avoid specific versions unless needed for some external application.
-```yaml
+
 [devel](files/devel/spack.yaml)
-```
+
 Things to note, there is a different path for modules than the default given in modules.yaml, and the default compiler is the Rocky Linux provided gcc@11.5.0.  There is an override in the view for icu4c due to name conflicts that were encountered.
 ## Build Cache
 ### GPG
@@ -78,9 +78,9 @@ is installed (it is not installed normally).
 ## Production (prod) configuration and use
 
 The configuration file (spack.yaml) needs to look like this.  Note, the mirror configuration for where the devel environment has built the cache and the view.
-```yaml
+
 [prod](files/prod/spack.yaml)
-```
+
 Activate the environment.
 ```shell
 spack env activate prod
