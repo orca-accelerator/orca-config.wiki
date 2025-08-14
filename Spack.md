@@ -151,35 +151,6 @@ spack:
         all: "{name}-{version}-{compiler.name}-{compiler.version}-{hash}"
   concretizer:
     unify: when_possible
-  # LMOD module configuration, however we want this in the prod environment
-  # modules:
-  #   default:
-  #     enable:
-  #     - lmod
-  #     roots:
-  #       lmod: /scratch/spack/modules
-  #     lmod:
-  #       hierarchy: []
-  #       core_compilers:
-  #       - gcc@13.2.0
-  #       - gcc@12.2.0
-  #       hide_implicits: true
-  #       hash_length: 0
-  #       projections:
-  #         all: '{name}/{version}-{compiler.name}-{compiler.version}'
-  #         gcc: '{name}/{version}'
-  #       cuda:
-  #         environment:
-  #           prepend_path:
-  #             LD_LIBRARY_PATH: '{prefix}/lib64'
-  #       gcc:
-  #         environment:
-  #           prepend_path:
-  #             LD_LIBRARY_PATH: '{prefix}/lib64'
-  #       openmpi:
-  #         environment:
-  #           set:
-  #             PMIX_MCA_psec: ^munge
 ```
 Things to note, there is a different path for modules than the default given in modules.yaml, and the default compiler is the Rocky Linux provided gcc@11.5.0.  There is an override in the view for icu4c due to name conflicts that were encountered.
 ## Build Cache
@@ -246,19 +217,19 @@ spack:
   - nco
   view:
     prod:
-      root: /scratch/spack/views/prod
+      root: /software/spack/prod/view
       projections:
         all: "{name}-{version}-{compiler.name}-{compiler.version}-{hash}"
   concretizer:
     unify: when_possible
   mirrors:
-    cache: /scratch/spack/cache
+    cache: /software/spack/cache
   modules:
     default:
       enable:
       - lmod
       roots:
-        lmod: /scratch/spack/modules
+        lmod: /software/spack/prod/modules
       lmod:
         hierarchy: []
         core_compilers:
@@ -297,23 +268,6 @@ spack:
   packages:
     all:
       target: [x86_64_v4]
-    gcc:
-      buildable: false
-      externals:
-      - spec: gcc@13.2.0 languages='c,c++,fortran'
-        prefix: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl
-        extra_attributes:
-          compilers:
-            c: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/gcc
-            cxx: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/g++
-            fortran: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/gfortran
-      - spec: gcc@12.2.0 languages='c,c++,fortran'
-        prefix: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx
-        extra_attributes:
-          compilers:
-            c: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.-lpmiwnoeiudhpld6slptc37md6afktnx/bin/gcc
-            cxx: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/g++
-            fortran: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/gfortran
     slurm:
       externals:
       - spec: slurm@23.11.10
@@ -327,7 +281,14 @@ spack:
       - prefix: /usr
         spec: opengl@4.6
 ```
-
+Activate the environment.
+```yaml
+spack env activate prod
+```
+Make sure the mirror cache is up to date for any changes devel has made.
+```yaml
+spack buildcache update-index mirror
+```
 Packages can be added with 'spack add package' and then 'spack install package' to create the environment view.
 
 Modules (discussed elsewhere in the KB) are created with the 'spack module lmod refresh' command.
