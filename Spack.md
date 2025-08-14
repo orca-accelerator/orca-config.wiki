@@ -41,116 +41,7 @@ spack env activate devel
 
 Then replace spack.yaml with this configuration.  Note the different configuration for view, giving a path and a projection containing the hash.  This projection avoids errors from duplicate packages.  Duplicate packages can creep into the environment due to specific versions in the spack.yaml specs.  Avoid specific versions unless needed for some external application.
 ```yaml
-# This is a Spack Environment file.
-#
-# It describes a set of packages to be installed, along with
-# configuration settings.
-spack:
-  # add package specs to the `specs` list
-  compilers:
-  - compiler:
-      spec: gcc@=13.2.0
-      paths:
-        cc: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/gcc
-        cxx: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/g++
-        f77: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/gfortran
-        fc: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/gfortran
-      flags: {}
-      operating_system: rocky9
-      target: x86_64
-      modules: []
-      environment: {}
-      extra_rpaths: []
-  - compiler:
-      spec: gcc@=12.2.0
-      paths:
-        cc: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/gcc
-        cxx: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/g++
-        f77: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/gfortran
-        fc: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/gfortran
-      flags: {}
-      operating_system: rocky9
-      target: x86_64
-      modules: []
-      environment: {}
-      extra_rpaths: []
-  packages:
-    all:
-      target: [x86_64_v4]
-    gcc:
-      buildable: false
-      externals:
-      - spec: gcc@13.2.0 languages='c,c++,fortran'
-        prefix: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl
-        extra_attributes:
-          compilers:
-            c: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/gcc
-            cxx: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/g++
-            fortran: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-13.2.0-efzpr6sylxbini7rcdtagoqaka7pjwtl/bin/gfortran
-      - spec: gcc@12.2.0 languages='c,c++,fortran'
-        prefix: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx
-        extra_attributes:
-          compilers:
-            c: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/gcc
-            cxx: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/g++
-            fortran: /software/spack/spack_compilers/opt/spack/linux-rocky9-x86_64_v4/gcc-11.5.0/gcc-12.2.0-lpmiwnoeiudhpld6slptc37md6afktnx/bin/gfortran
-    slurm:
-      externals:
-      - spec: slurm@23.11.10
-        prefix: /usr
-      buildable: false
-    libglx:
-      require: [opengl]
-    opengl:
-      buildable: false
-      externals:
-      - prefix: /usr
-        spec: opengl@4.6
-        #hwloc:
-        #  buildable: false
-        #  externals:
-        #  - spec: hwloc@2.10.0
-        #    prefix: /software/builds/hwloc/2.10.0
-        #pmix:
-        #  buildable: false
-        #  externals:
-        #  - spec: pmix@5.0.3
-        #    prefix: /software/builds/pmix/5.0.3
-        #ucx:
-        #  buildable: false
-        #  externals:
-        #  - spec: ucx@1.16.0
-        #    prefix: /software/builds/ucx/1.16.0
-  # Software specs go here
-  specs:
-  - gcc@13.2.0
-  - gcc@12.2.0
-  - cmake@3.27.9
-  - openmpi@4.1.4 cuda=true fabrics=ucx schedulers=slurm
-  - openmpi@5.0.3 cuda=true fabrics=ucx schedulers=slurm
-  - cuda@11.8.0
-  - cuda@12.4.0
-  - julia@1.10.2
-  - go@1.24.4
-  - openblas@0.3.26
-  - mpich@4.2.1 cuda=true slurm=true
-  - apptainer@1.1.9 suid=false
-  - python@3.13.5
-  - hpl@2.3 ^openblas threads=openmp
-  - php
-  - blas
-  - hpcg@3.1
-  - py-notebook@6.5.4
-  - r@4.5.1
-  - wps
-  - wrf
-  view:
-    devel:
-      root: /software/spack/views/devel
-      projections:
-        all: "{name}-{version}-{compiler.name}-{compiler.version}-{hash}"
-  concretizer:
-    unify: when_possible
+[devel](files/devel/spack.yaml)
 ```
 Things to note, there is a different path for modules than the default given in modules.yaml, and the default compiler is the Rocky Linux provided gcc@11.5.0.  There is an override in the view for icu4c due to name conflicts that were encountered.
 ## Build Cache
@@ -188,105 +79,14 @@ is installed (it is not installed normally).
 
 The configuration file (spack.yaml) needs to look like this.  Note, the mirror configuration for where the devel environment has built the cache and the view.
 ```yaml
-# This is a Spack Environment file.
-#
-# It describes a set of packages to be installed, along with
-# configuration settings.
-spack:
-  # add package specs to the `specs` list
-  specs:
-  - cmake
-  - openmpi@4.1.4 cuda=true fabrics=ucx schedulers=slurm
-  - openmpi@5.0.3 cuda=true fabrics=ucx schedulers=slurm
-  - cuda@11.8.0
-  - cuda@12.4.0
-  - julia@1.10.2
-  - go@1.24.4
-  - openblas
-  - mpich@4.2.1 cuda=true slurm=true
-  - apptainer@1.1.9 suid=false
-  - python@3.13.5
-  - hpl@2.3 ^openblas threads=openmp
-  - php
-  - blas
-  - hpcg@3.1
-  - py-notebook@6.5.4
-  - r@4.5.1
-  - wps
-  - wrf
-  - nco
-  view:
-    prod:
-      root: /software/spack/prod/view
-      projections:
-        all: "{name}-{version}-{compiler.name}-{compiler.version}-{hash}"
-  concretizer:
-    unify: when_possible
-  mirrors:
-    cache: /software/spack/cache
-  modules:
-    default:
-      enable:
-      - lmod
-      roots:
-        lmod: /software/spack/prod/modules
-      lmod:
-        hierarchy: []
-        core_compilers:
-        - gcc@13.2.0
-        hide_implicits: true
-        hash_length: 0
-        projections:
-          all: '{name}/{version}-{compiler.name}-{compiler.version}'
-          gcc: '{name}/{version}'
-          ncl: '{name}/{version}'
-        cuda:
-          environment:
-            prepend_path:
-              LD_LIBRARY_PATH: '{prefix}/lib64'
-        gcc:
-          environment:
-            prepend_path:
-              LD_LIBRARY_PATH: '{prefix}/lib64'
-        netcdf-c:
-          environment:
-            prepend_path:
-              LD_LIBRARY_PATH: '{prefix}/lib64'
-        netcdf-fortran:
-          environment:
-            prepend_path:
-              LD_LIBRARY_PATH: '{prefix}/lib'
-        netcdf-cxx4:
-          environment:
-            prepend_path:
-              LD_LIBRARY_PATH: '{prefix}/lib64'
-        openmpi:
-          environment:
-            set:
-              OMPI_MCA_btl: self,vader
-              PSM2_MULTI_EP: '0'
-  packages:
-    all:
-      target: [x86_64_v4]
-    slurm:
-      externals:
-      - spec: slurm@23.11.10
-        prefix: /usr
-      buildable: false
-    libglx:
-      require: [opengl]
-    opengl:
-      buildable: false
-      externals:
-      - prefix: /usr
-        spec: opengl@4.6
+[prod](files/prod/spack.yaml)
 ```
 Activate the environment.
-```yaml
+```shell
 spack env activate prod
 ```
 Make sure the mirror cache is up to date for any changes devel has made.
-```yaml
+```shell
 spack buildcache update-index mirror
 ```
 Packages can be added with 'spack add package' and then 'spack install package' to create the environment view.
