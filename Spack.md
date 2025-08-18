@@ -5,7 +5,7 @@ _Updated 07/21/2025 for v1.0_
 ## Overview
 
 The typical Spack installation keeps everything in one place under the $spack location, typically where the Spack git repo was cloned.  With version 1.0 a substantial amount of code is also stored in ~/.spack when an
-environment is created.  **Note: ~/.spack from a previous release is not compatible with v1.0, ~/.spack must be removed before creating an environment in Spack v1.0.**
+environment is created.  
 Working within the main Spack path is prone to error and possibly overwriting packages currently in use.
 A better approach is to set up prod and devel environments where devel can install packages into a view and, after testing, publish those packages to a "build cache" for consumption by other environments such as prod or even by users in their own local Spack install.
 The prod environment would be tasked with creating modules for users based on the cached binaries.
@@ -14,16 +14,25 @@ Note: This document will not cover installing packages as "Docker" images to an 
 
 ## Installation
 
-Installation of Spack is done using the typical git clone and then creating environments.  **Note: The ~/.spack directory should be deleted if upgrading to v1.0 from a previous version.**
-
-```shell
-git clone --branch=releases/v1.0 https://github.com/spack/spack.git
-source spack/share/spack/setup-env.sh
-spack env create devel
-spack env create prod
+Installation of Spack is done using the typical git clone and then creating environments. The ~/.spack directory must be deleted, and configuration change done to prevent environments from conflicting repo specifications.  All work in Spack needs to be done as the spack user.
+``` shell
+sudo su - spack
+cd
+rm -rf .spack
 ```
 
-The spack.yaml configuration files need to be modified once the environments are created.  See below for specifics.  In the configuration files $spack refers to the root directory of Spack, this is
+We will start with the devel environment as a separate installation.  Using separate installations of Spack insures separation between devel and prod, and provides for hosting the environments on different nodes.  Additionaly, this allows for testing Spack updates in devel without affecting prod.
+
+```shell
+sudo su - spack
+cd /software/spack
+git clone --branch=releases/v1.0 https://github.com/spack/spack.git devel
+source devel/share/spack/setup-env.sh
+spack env create devel
+# we still need a Spack "environment" to provide views and buildcache.
+```
+
+The spack.yaml configuration files need to be modified once the environment is created.  See below for specifics.  In the configuration files $spack refers to the root directory of Spack, this is
 /software/spack/spack on Coeus and Orca clusters.
 The root directory can also be set using the SPACK_ROOT environment variable.
 
@@ -34,9 +43,11 @@ ideal world the build cache would be copied to an artifact repository such as Ne
 
 ## Development (devel) configuration and use
 
-Activate the environment that was created above.
+Activate the environment that was created above, and change the repo file destination.
 ```shell
 spack env activate devel
+mkdir /software/spack/devel/repos
+spack repo set --destination /software/spack/devel/repos --scope defaults builtin
 ```
 
 Then replace spack.yaml with this configuration.  Note the different configuration for view, giving a path and a projection containing the hash.  This projection avoids errors from duplicate packages.  Duplicate packages can creep into the environment due to specific versions in the spack.yaml specs.  Avoid specific versions unless needed for some external application.
@@ -44,6 +55,16 @@ Then replace spack.yaml with this configuration.  Note the different configurati
 [devel spack.yaml](https://raw.githubusercontent.com/orca-accelerator/orca-config/refs/heads/spack_v1.0/spack/devel/var/spack/environments/devel/spack.yaml)
 
 Things to note, there is a different path for modules than the default given in modules.yaml, and the default compiler is the Rocky Linux provided gcc@11.5.0.  There is an override in the view for icu4c due to name conflicts that were encountered.
+## Packages
+Binary packages will be built for predefined Spack repos using the spec list in the spack.yaml file.
+```shell
+sudo su - spack
+cd /software/spack
+source devel/share/spack/setup-env.sh
+spack env activate devel
+spack concretize
+spack install
+```
 ## Build Cache
 ### GPG
 
@@ -61,11 +82,14 @@ such as Sonatype Nexus.
 Then create/update the cache.
 ```shell
 spack env deactivate
+cd /software/spack
+source devel/share/spack/setup-env.sh
 spack env activate devel
 spack buildcache push --with-build-dependencies /software/spack/cache
 ```
-or, after creating a repository on Nexus
+If there has been a Nexus repo created for this,
 ```shell
+# example
 spack buildcache push --with-build-dependencies http://localhost:8081/repository/spack/
 ```
 
@@ -83,6 +107,12 @@ The configuration file (spack.yaml) needs to look like this.  Note, the mirror c
 
 Activate the environment.
 ```shell
+cd /software/spack
+source prod/share/spack/setup-env.sh
+mkdir prod/repos
+# this must be done before creating an environment
+spack repo set --destination /software/spack/prod/repos --scope defaults builtin
+spack env create prod
 spack env activate prod
 ```
 Make sure the mirror cache is up to date for any changes devel has made.
@@ -97,7 +127,8 @@ Modules (discussed elsewhere in the KB) are created with the 'spack module lmod 
 ### Upstream versus Mirror
 
 A mirror provides pre-built binary packages that speed up installation significantly.  On the other hand an upstream configuration is a reference to another Spack install and the cached sources there.  The latter would be used to avoid downloading from Internet sources.
-Uninstall a package
+
+### Uninstall a package
 
 At times it may necessary to uninstall a package such as when there is a newer version, or when a package is no longer needed.  If a package is to be removed it should be removed from all environments and from the build cache.
 ```shell
