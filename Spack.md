@@ -5,11 +5,8 @@ _Updated 07/21/2025 for v1.0_
 ## Overview
 
 The typical Spack installation keeps everything in one place under the $spack location, typically where the Spack git repo was cloned.  With version 1.0 a substantial amount of code is also stored in ~/.spack when an
-environment is created.  
-Working within the main Spack path is prone to error and possibly overwriting packages currently in use.
-A better approach is to set up prod and devel environments where devel can install packages into a view and, after testing, publish those packages to a "build cache" for consumption by other environments such as prod or even by users in their own local Spack install.
-The prod environment would be tasked with creating modules for users based on the cached binaries.
-Both building in devel and refreshing modules in prod could be automated with CI/CD (Jenkins for example).
+environment is created.
+
 Note: This document will not cover installing packages as "Docker" images to an OCI repo.
 
 ## Installation
@@ -20,6 +17,44 @@ sudo su - spack
 cd
 rm -rf .spack
 ```
+Get the current version of Spack, and the local config files.
+``` shell
+cd /software/spack
+git clone --branch releases/v1.0 https://github.com/spack/spack.git v1.0
+git clone git@github.com:orca-accelerator/orca-config.git
+```
+Set up the environment.
+``` shell
+source /software/spack/v1.0/share/spack/setup-env.sh
+# set the repo directory so ~/.spack is not used
+mkdir /software/spack/v1.0/repos
+spack repo set --destination /software/spack/v1.0/repos --scope defaults builtin
+spack env create prod
+spack env activate prod
+mkdir /software/spack/v1.0/view
+mkdir /software/spack/v1.0/modules
+cd /software/spack/v1.0/var/spack/environments/prod/
+cp /software/spack/orca-config/spack/v1.0/prod/var/spack/environments/prod/spack.yaml .
+# These two command lines are for reference,
+# the spack.yaml file should already have these changes.
+#spack compiler add /software/spack/gcc/opt/spack/linux-zen4/gcc-13.4.0-oxbf4xf36avhl3rjfqmklxylfiqv6gwq/bin/gcc
+#spack compiler rm gcc@11.5.0
+spack concretize
+spack install
+spack module lmod refresh
+```
+Test the modules if desired.
+``` shell
+module purge
+module unuse /software/spack/modules/linux-rocky9-x86_64/Core
+module use /software/spack/v1.0/modules/linux-rocky9-x86_64/Core
+module use /software/spack/v1.0/modules/linux-rocky9-x86_64/gcc/13.4.0
+```
+## Future
+Working within the main Spack path is prone to error and possibly overwriting packages currently in use.
+A better approach is to set up prod and devel environments where devel can install packages into a view and, after testing, publish those packages to a "build cache" for consumption by other environments such as prod or even by users in their own local Spack install.
+The prod environment would be tasked with creating modules for users based on the cached binaries.
+Both building in devel and refreshing modules in prod could be automated with CI/CD (Jenkins for example).
 
 We will start with the devel environment as a separate installation.  Using separate installations of Spack insures separation between devel and prod, and provides for hosting the environments on different nodes.  Additionaly, this allows for testing Spack updates in devel without affecting prod.
 
