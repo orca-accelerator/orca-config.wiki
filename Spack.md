@@ -5,7 +5,7 @@ _Updated 07/21/2025 for v1.0_
 ## Overview
 
 The typical Spack installation keeps everything in one place under the $spack location, typically where the Spack git repo was cloned.  With version 1.0 a substantial amount of code is also stored in ~/.spack when an
-environment is created.
+environment is created.  Part of the installation procedure below is relocating the repo definitions out of ~/.spack and into $spack/repo.
 
 Note: This document will not cover installing packages as "Docker" images to an OCI repo.
 
@@ -50,6 +50,7 @@ module unuse /software/spack/modules/linux-rocky9-x86_64/Core
 module use /software/spack/v1.0/modules/linux-rocky9-x86_64/Core
 module use /software/spack/v1.0/modules/linux-rocky9-x86_64/gcc/13.4.0
 ```
+<!-- 
 ## Future
 Working within the main Spack path is prone to error and possibly overwriting packages currently in use.
 A better approach is to set up prod and devel environments where devel can install packages into a view and, after testing, publish those packages to a "build cache" for consumption by other environments such as prod or even by users in their own local Spack install.
@@ -99,7 +100,7 @@ source devel/share/spack/setup-env.sh
 spack env activate devel
 spack concretize
 spack install
-```
+``` -->
 ## Build Cache
 ### GPG
 
@@ -117,15 +118,24 @@ such as Sonatype Nexus.
 Then create/update the cache.
 ```shell
 spack env deactivate
-cd /software/spack
-source devel/share/spack/setup-env.sh
-spack env activate devel
-spack buildcache push --with-build-dependencies /software/spack/cache
+source /software/spack/spack/share/spack/setup-env.sh
+spack env activate prod
+spack buildcache push --signed --with-build-dependencies file:///software/spack/cache
 ```
 If there has been a Nexus repo created for this,
 ```shell
 # example
 spack buildcache push --with-build-dependencies http://localhost:8081/repository/spack/
+```
+## Using a build cache in a personal project
+
+Clone Spack as before, but clone into a project space.
+``` shell
+git clone --branch releases/v1.0 https://github.com/spack/spack.git
+source spack/share/spack/setup-env.sh
+spack mirror add file:///software/spack/cache # or wherever it was created
+spack buildcache install -fou file:///software/spack/cache spec[s]
+# Where spec[s] are one or more package specifications, such as r@4.5.1
 ```
 
 ## System Config
@@ -133,7 +143,7 @@ spack buildcache push --with-build-dependencies http://localhost:8081/repository
 Make sure
   libstdc++-static-11.5.0-5.el9_5.x86_64
 is installed (it is not installed normally).
-
+<!-- 
 ## Production (prod) configuration and use
 
 The configuration file (spack.yaml) needs to look like this.  Note, the mirror configuration for where the devel environment has built the cache and the view.
@@ -156,7 +166,8 @@ spack buildcache update-index mirror
 ```
 Packages can be added with 'spack add package' and then 'spack install package' to create the environment view.
 
-Modules (discussed elsewhere in the KB) are created with the 'spack module lmod refresh' command.
+Modules (discussed elsewhere in the KB) are created with the 'spack module lmod refresh' command. 
+-->
 
 ## Miscellaneous
 ### Upstream versus Mirror
