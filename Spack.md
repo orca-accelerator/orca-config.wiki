@@ -21,7 +21,7 @@ Get the current version of Spack, and the local config files.
 ``` shell
 cd /software/spack
 git clone --branch releases/v1.0 https://github.com/spack/spack.git v1.0
-git clone --branch spack_v1.0 git@github.com:orca-accelerator/orca-config.git
+git clone git@github.com:orca-accelerator/orca-config.git
 ```
 Set up the environment.
 ``` shell
@@ -118,7 +118,7 @@ such as Sonatype Nexus.
 Then create/update the cache.
 ```shell
 spack env deactivate
-source /software/spack/spack/share/spack/setup-env.sh
+source /software/spack/v1.0/share/spack/setup-env.sh
 spack env activate prod
 spack buildcache push --signed --with-build-dependencies file:///software/spack/cache
 ```
@@ -133,8 +133,12 @@ Clone Spack as before, but clone into a project space.
 ``` shell
 git clone --branch releases/v1.0 https://github.com/spack/spack.git
 source spack/share/spack/setup-env.sh
-spack mirror add file:///software/spack/cache # or wherever it was created
-spack buildcache install -fou file:///software/spack/cache spec[s]
+spack env create project
+spack env activate project
+spack mirror add cache file:///software/spack/cache # or wherever it was created
+spack add spec(s)
+spack concretize
+spack buildcache install -fou
 # Where spec[s] are one or more package specifications, such as r@4.5.1
 ```
 
