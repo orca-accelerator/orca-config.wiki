@@ -1,4 +1,4 @@
-# Spack configuration for devel and prod
+# Spack configuration for prod
 
 _Updated 07/21/2025 for v1.0_
 
@@ -11,30 +11,33 @@ Note: This document will not cover installing packages as "Docker" images to an 
 
 ## Installation
 
-Installation of Spack is done using the typical git clone and then creating environments. The ~/.spack directory must be deleted, and configuration change done to prevent environments from conflicting repo specifications.  All work in Spack needs to be done as the spack user.
+Installation of Spack is done using the typical git clone and then creating environments. The ~/.spack directory must be deleted, and configuration change done to prevent environments from conflicting repo specifications.  
+
+All work in Spack needs to be done as the spack user.
 ``` shell
 sudo su - spack
 cd
 rm -rf .spack
 ```
+
 Get the current version of Spack, and the local config files.
 ``` shell
 cd /software/spack
-git clone --branch releases/v1.0 https://github.com/spack/spack.git v1.0
+git clone --branch releases/v1.1 https://github.com/spack/spack.git v1.1
 git clone git@github.com:orca-accelerator/orca-config.git
 ```
 Set up the environment.
 ``` shell
-source /software/spack/v1.0/share/spack/setup-env.sh
+source /software/spack/v1.1/share/spack/setup-env.sh
 # set the repo directory so ~/.spack is not used
-mkdir /software/spack/v1.0/repos
-spack repo set --destination /software/spack/v1.0/repos --scope defaults builtin
+mkdir /software/spack/v1.1/repos
+spack repo set --destination /software/spack/v1.1/repos --scope defaults builtin
 spack env create prod
 spack env activate prod
-mkdir /software/spack/v1.0/view
-mkdir /software/spack/v1.0/modules
-cd /software/spack/v1.0/var/spack/environments/prod/
-cp /software/spack/orca-config/spack/v1.0/prod/var/spack/environments/prod/spack.yaml .
+mkdir /software/spack/v1.1/view
+mkdir /software/spack/v1.1/modules
+cd /software/spack/v1.1/var/spack/environments/prod/
+cp /software/spack/orca-config/spack/v1.1/prod/var/spack/environments/prod/spack.yaml .
 # These two command lines are for reference,
 # the spack.yaml file should already have these changes.
 #spack compiler add /software/spack/gcc/opt/spack/linux-zen4/gcc-13.4.0-oxbf4xf36avhl3rjfqmklxylfiqv6gwq/bin/gcc
@@ -47,9 +50,42 @@ Test the modules if desired.
 ``` shell
 module purge
 module unuse /software/spack/modules/linux-rocky9-x86_64/Core
-module use /software/spack/v1.0/modules/linux-rocky9-x86_64/Core
-module use /software/spack/v1.0/modules/linux-rocky9-x86_64/gcc/13.4.0
+module use /software/spack/v1.1/modules/linux-rocky9-x86_64/Core
+module use /software/spack/v1.1/modules/linux-rocky9-x86_64/gcc/13.4.0
 ```
+## Adding a new repo for development packages
+We will be using llama-ccp in this example.
+
+Create a new repo directory in /software/spack/v1.1/repos.
+``` shell
+mkdir /software/spack/v1.1/repos/repos/spack_repo/local
+```
+Add the following to repo.yaml in that directory.
+``` yaml
+repo:
+  namespace: local
+  api: v2.2
+```
+Add the repo to Spack.
+``` shell
+spack repo add /software/spack/v1.1/repos/repos/spack_repo/local
+```
+Make a directory call packages in that new repo path.
+```
+mkdir /software/spack/v1.1/repos/repos/spack_repo/local/packages
+```
+Copy any package files needed to that directory.  
+
+Using llama-cpp as our example we need to first get the develop branch of the spack package repo, then copy the packages to our local repo.
+```
+git clone --branch=develop https://github.com/spack/spack-packages
+cd spack-packages
+cp -r repos/spack_repo/builtin/packages/llama_cpp /software/spack/v1.1/repos/repos/spack_repo/local/packages
+# llama-cpp depends on ggml package which is not in the production 
+# package repo but still needs to be in the default builtin.
+cp -r repos/spack_repo/builtin/packages/ggml /software/spack/v1.1/repos/repos/spack_repo/builtin/packages
+```
+
 <!-- 
 ## Future
 Working within the main Spack path is prone to error and possibly overwriting packages currently in use.
@@ -101,6 +137,7 @@ spack env activate devel
 spack concretize
 spack install
 ``` -->
+<!-- 
 ## Build Cache
 ### GPG
 
@@ -141,7 +178,7 @@ spack concretize
 spack buildcache install -fou
 # Where spec[s] are one or more package specifications, such as r@4.5.1
 ```
-
+-->
 ## System Config
 
 Make sure
