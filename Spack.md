@@ -70,11 +70,15 @@ Add the repo to Spack.
 ``` shell
 spack repo add /software/spack/v1.1/repos/repos/spack_repo/local
 ```
-Make a directory call packages in that new repo path.
+Make a directory called packages in that new repo path.
 ```
 mkdir /software/spack/v1.1/repos/repos/spack_repo/local/packages
 ```
-Copy any package files needed to that directory.  
+Copy any package files needed to that directory. Package descriptions 
+are in files called package.py in a directory that is the name of the package.
+Read the 
+[Spack package tutorial ](https://spack-tutorial.readthedocs.io/en/latest/tutorial_packaging.html)
+for more info.
 
 Using llama-cpp as our example we need to first get the develop branch of the spack package repo, then copy the packages to our local repo.
 ```
