@@ -54,7 +54,7 @@ module use /software/spack/v1.1/modules/linux-rocky9-x86_64/Core
 module use /software/spack/v1.1/modules/linux-rocky9-x86_64/gcc/13.4.0
 ```
 ## Adding a new repo for development packages
-We will be using llama-ccp in this example.
+We will be using llama-cpp in this example.
 
 Create a new repo directory in /software/spack/v1.1/repos.
 ``` shell
