@@ -13,7 +13,7 @@ Another part of this process is installing a current version of gcc in
 an external (to spack) location.  This needs to be done first.
 The bootstrap process is as follows:
 
-* install GCC with spack in a separate environment (## Install gcc)
+* install GCC with spack in a separate environment (Spack#Install gcc)
 * install Spack and copy spack.yaml from Git
 * create a Spack module for users access to build specialized packages.
 
