@@ -1,17 +1,29 @@
 # Spack configuration for prod
 
-_Updated 07/21/2025 for v1.0_
+_Updated 02/11/2026 for v1.1.1_
 
 ## Overview
 
-The typical Spack installation keeps everything in one place under the $spack location, typically where the Spack git repo was cloned.  With version 1.0 a substantial amount of code is also stored in ~/.spack when an
-environment is created.  Part of the installation procedure below is relocating the repo definitions out of ~/.spack and into $spack/repo.
+The typical Spack installation keeps everything in one place under
+the $spack location, typically where the Spack git repo was cloned. 
+After version 1.0 a substantial amount of code is also stored in ~/.spack
+when an environment is created.  Part of the installation procedure below
+is relocating the repo definitions out of ~/.spack and into $spack/repo.
 
 Note: This document will not cover installing packages as "Docker" images to an OCI repo.
 
+## System Config
+
+Make sure
+  libstdc++-static-11.5.0-5.el9_5.x86_64
+is installed (it is not installed normally).
+
+
 ## Installation
 
-Installation of Spack is done using the typical git clone and then creating environments. The ~/.spack directory must be deleted, and configuration change done to prevent environments from conflicting repo specifications.  
+Installation of Spack is done using the typical git clone and then creating
+environments. The ~/.spack directory must be deleted first, and configuration
+change done to prevent environments from conflicting repo specifications.  
 
 All work in Spack needs to be done as the spack user.
 ``` shell
@@ -23,36 +35,28 @@ rm -rf .spack
 Get the current version of Spack, and the local config files.
 ``` shell
 cd /software/spack
-git clone --branch releases/v1.1 https://github.com/spack/spack.git v1.1
+git clone --branch releases/v1.1 https://github.com/spack/spack.git v1.1.1
 git clone git@github.com:orca-accelerator/orca-config.git
 ```
+
 Set up the environment.
 ``` shell
-source /software/spack/v1.1/share/spack/setup-env.sh
+source /software/spack/v1.1.1/share/spack/setup-env.sh
 # set the repo directory so ~/.spack is not used
-mkdir /software/spack/v1.1/repos
-spack repo set --destination /software/spack/v1.1/repos --scope defaults builtin
+mkdir /software/spack/v1.1.1/repos
+spack repo set --destination /software/spack/v1.1.1/repos --scope defaults builtin
 spack env create prod
 spack env activate prod
-mkdir /software/spack/v1.1/view
-mkdir /software/spack/v1.1/modules
-cd /software/spack/v1.1/var/spack/environments/prod/
-cp /software/spack/orca-config/spack/v1.1/prod/var/spack/environments/prod/spack.yaml .
-# These two command lines are for reference,
-# the spack.yaml file should already have these changes.
-#spack compiler add /software/spack/gcc/opt/spack/linux-zen4/gcc-13.4.0-oxbf4xf36avhl3rjfqmklxylfiqv6gwq/bin/gcc
-#spack compiler rm gcc@11.5.0
-spack concretize
+# The current installation does not use views
+# mkdir -p /software/spack/v1.1/view
+mkdir -p /software/spack/v1.1.1/modules
+cd /software/spack/v1.1.1/var/spack/environments/prod/
+cp /software/spack/orca-config/spack/v1.1.1/spack.yaml .
+spack concretize --force
 spack install
-spack module lmod refresh
+spack module lmod refresh --delete-tree
 ```
-Test the modules if desired.
-``` shell
-module purge
-module unuse /software/spack/modules/linux-rocky9-x86_64/Core
-module use /software/spack/v1.1/modules/linux-rocky9-x86_64/Core
-module use /software/spack/v1.1/modules/linux-rocky9-x86_64/gcc/13.4.0
-```
+
 ## Adding a new repo for development packages
 We will be using llama-cpp in this example.
 
@@ -140,9 +144,18 @@ source devel/share/spack/setup-env.sh
 spack env activate devel
 spack concretize
 spack install
-``` -->
-<!-- 
+```
+-->
+
 ## Build Cache
+### Upstream versus Mirror
+
+A mirror provides pre-built binary packages that speed up installation significantly. 
+
+On the other hand an upstream configuration is a reference to another Spack install
+and the cached sources there.  The latter would be used to avoid downloading from
+Internet sources.
+
 ### GPG
 
 GPG keys need to be created before building a binary cache.
@@ -153,21 +166,26 @@ spack gpg create spack help-rc@pdx.edu
 ### Paths
 
 Chose a globally accessible location in NFS for the build cache directory,
-such as /software/spack/cache.  An artifact repository will also work well, 
+such as /software/spack/cache.  
+<!--
+An artifact repository will also work well, 
 such as Sonatype Nexus.
+-->
 
 Then create/update the cache.
 ```shell
 spack env deactivate
-source /software/spack/v1.0/share/spack/setup-env.sh
+source /software/spack/v1.1.1/share/spack/setup-env.sh
 spack env activate prod
 spack buildcache push --signed --with-build-dependencies file:///software/spack/cache
 ```
+<!--
 If there has been a Nexus repo created for this,
 ```shell
 # example
 spack buildcache push --with-build-dependencies http://localhost:8081/repository/spack/
 ```
+-->
 ## Using a build cache in a personal project
 
 Clone Spack as before, but clone into a project space.
@@ -182,43 +200,8 @@ spack concretize
 spack buildcache install -fou
 # Where spec[s] are one or more package specifications, such as r@4.5.1
 ```
--->
-## System Config
-
-Make sure
-  libstdc++-static-11.5.0-5.el9_5.x86_64
-is installed (it is not installed normally).
-<!-- 
-## Production (prod) configuration and use
-
-The configuration file (spack.yaml) needs to look like this.  Note, the mirror configuration for where the devel environment has built the cache and the view.
-
-[prod spack.yaml](https://raw.githubusercontent.com/orca-accelerator/orca-config/refs/heads/spack_v1.0/spack/prod/var/spack/environments/prod/spack.yaml)
-
-Activate the environment.
-```shell
-cd /software/spack
-source prod/share/spack/setup-env.sh
-mkdir prod/repos
-# this must be done before creating an environment
-spack repo set --destination /software/spack/prod/repos --scope defaults builtin
-spack env create prod
-spack env activate prod
-```
-Make sure the mirror cache is up to date for any changes devel has made.
-```shell
-spack buildcache update-index mirror
-```
-Packages can be added with 'spack add package' and then 'spack install package' to create the environment view.
-
-Modules (discussed elsewhere in the KB) are created with the 'spack module lmod refresh' command. 
--->
 
 ## Miscellaneous
-### Upstream versus Mirror
-
-A mirror provides pre-built binary packages that speed up installation significantly.  On the other hand an upstream configuration is a reference to another Spack install and the cached sources there.  The latter would be used to avoid downloading from Internet sources.
-
 ### Uninstall a package
 
 At times it may necessary to uninstall a package such as when there is a newer version, or when a package is no longer needed.  If a package is to be removed it should be removed from all environments and from the build cache.
