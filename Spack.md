@@ -9,6 +9,13 @@ the $spack location, typically where the Spack git repo was cloned.
 After version 1.0 a substantial amount of code is also stored in ~/.spack
 when an environment is created.  Part of the installation procedure below
 is relocating the repo definitions out of ~/.spack and into $spack/repo.
+Another part of this process is installing a current version of gcc in 
+an external (to spack) location.  This needs to be done first.
+The bootstrap process is as follows:
+
+* install GCC with spack in a separate environment (## Install gcc)
+* install Spack and copy spack.yaml from Git
+* create a Spack module for users access to build specialized packages.
 
 Note: This document will not cover installing packages as "Docker" images to an OCI repo.
 
@@ -159,6 +166,7 @@ spack install
 ```
 -->
 
+<!--
 ## Build Cache
 ### Upstream versus Mirror
 
@@ -179,19 +187,17 @@ spack gpg create spack help-rc@pdx.edu
 
 Chose a globally accessible location in NFS for the build cache directory,
 such as /software/spack/cache.  
-<!--
 An artifact repository will also work well, 
 such as Sonatype Nexus.
--->
 
 Then create/update the upstream cache.
 ```shell
 spack env deactivate
 source /software/spack/v1.1.1/share/spack/setup-env.sh
 spack env activate prod
-spack buildcache push --signed --with-build-dependencies file:///software/spack/upstream
+#spack buildcache push --signed --with-build-dependencies file:///software/spack/upstream
+spack buildcache push --signed --update-index -j 10 file:///software/spack/upstream
 ```
-<!--
 If there has been a Nexus repo created for this,
 ```shell
 # example
