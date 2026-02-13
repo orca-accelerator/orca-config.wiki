@@ -37,6 +37,34 @@ is installed (it is not installed normally).
 The main Spack build environment depends on an external GCC compiler, the system
 GCC 11.5.0 is available but for stability we will build GCC 13.4.0 with Spack
 as a separate environment, then refer to it in the main build environment.
+``` shell
+cd /software/spack
+git clone --branch releases/v1.1 https://github.com/spack/spack.git gcc
+cd gcc
+source /software/spack/gcc/share/spack/setup-env.sh
+spack repo set --destination /software/spack/gcc/repos --scope defaults builtin
+mkdir -p modules
+spack env create gcc13
+spack env activate gcc13
+spack add gcc@13.4.0
+spack concretize --force
+spack install
+```
+Edit the config file (spack config edit), and add the following.
+``` yaml
+  modules:
+    default:
+      enable:
+      - lmod
+      roots:
+        lmod: /software/spack/gcc/modules
+```
+Now create the modules.
+``` shell
+spack module lmod refresh --delete-tree
+```
+You should now have a GCC compiler that can be configured into your spack
+environment as an external compiler.
 
 ## Install Spack
 
@@ -74,6 +102,16 @@ cp /software/spack/orca-config/spack/v1.1.1/spack.yaml .
 spack concretize --force
 spack install
 spack module lmod refresh --delete-tree
+```
+## Create a module for Spack
+
+A module to load spack is necessary to make it easier for users to
+install specialized packages without the help of administrators.
+``` shell
+mkdir -p /software/modulefiles/spack
+cp /software/spack/orca-config/modulefiles/spack/v1.1.1.lua /software/modulefiles/spack
+rsync -av /software/spack/orca-config/spack/defaults /software/spack
+ln -s /software/spack/v1.1.1/opt/spack /software/spack/upstream
 ```
 
 ## Adding a new repo for development packages
