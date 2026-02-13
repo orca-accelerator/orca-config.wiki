@@ -12,14 +12,26 @@ is relocating the repo definitions out of ~/.spack and into $spack/repo.
 
 Note: This document will not cover installing packages as "Docker" images to an OCI repo.
 
+## Using Spack for a personal project
+
+Spack is available as a module, from there all the existing packages are available
+and any new ones necessary can be installed in your personal space (the module
+sets this up for you).  This also needs to be documented in the https://orca.pdx.edu
+web pages.
+
 ## System Config
 
 Make sure
   libstdc++-static-11.5.0-5.el9_5.x86_64
 is installed (it is not installed normally).
 
+## Install gcc
 
-## Installation
+The main Spack build environment depends on an external GCC compiler, the system
+GCC 11.5.0 is available but for stability we will build GCC 13.4.0 with Spack
+as a separate environment, then refer to it in the main build environment.
+
+## Install Spack
 
 Installation of Spack is done using the typical git clone and then creating
 environments. The ~/.spack directory must be deleted first, and configuration
@@ -172,12 +184,12 @@ An artifact repository will also work well,
 such as Sonatype Nexus.
 -->
 
-Then create/update the cache.
+Then create/update the upstream cache.
 ```shell
 spack env deactivate
 source /software/spack/v1.1.1/share/spack/setup-env.sh
 spack env activate prod
-spack buildcache push --signed --with-build-dependencies file:///software/spack/cache
+spack buildcache push --signed --with-build-dependencies file:///software/spack/upstream
 ```
 <!--
 If there has been a Nexus repo created for this,
@@ -186,8 +198,7 @@ If there has been a Nexus repo created for this,
 spack buildcache push --with-build-dependencies http://localhost:8081/repository/spack/
 ```
 -->
-## Using a build cache in a personal project
-
+<!--
 Clone Spack as before, but clone into a project space.
 ``` shell
 git clone --branch releases/v1.0 https://github.com/spack/spack.git
@@ -200,6 +211,7 @@ spack concretize
 spack buildcache install -fou
 # Where spec[s] are one or more package specifications, such as r@4.5.1
 ```
+-->
 
 ## Miscellaneous
 ### Uninstall a package
