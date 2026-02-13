@@ -13,8 +13,8 @@ Another part of this process is installing a current version of gcc in
 an external (to spack) location.  This needs to be done first.
 The bootstrap process is as follows:
 
-* install GCC with spack in a separate environment (Spack#Install gcc)
-* install Spack and copy spack.yaml from Git
+* [Install gcc](https://github.com/orca-accelerator/orca-config/wiki/Spack#install-gcc) using spack in a separate environment. 
+* [Install Spack](https://github.com/orca-accelerator/orca-config/wiki/Spack#install-spack) and copy spack.yaml from Git
 * create a Spack module for users access to build specialized packages.
 
 Note: This document will not cover installing packages as "Docker" images to an OCI repo.
