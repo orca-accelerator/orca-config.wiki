@@ -258,6 +258,30 @@ spack buildcache install -fou
 -->
 
 ## Miscellaneous
+### Get back to a specific commit 
+Sometimes, in order to provide stability, we will need a specific commit,
+i.e. a point in time release of Spack.  It would generally help if you already 
+knew what the commit was having noted it when doing package builds.  These instructions
+apply equally to the Spack releases and to the packages repo.
+
+Use ```git log``` to find the specific commit.  These will usually be a tag in the title
+or the commit text will say something like 'Set the version' or 'Update spack version'.
+
+Follow these steps once you find the specific commit, for example
+go back to v1.1.0 from v1.1.1 tag. Note: not every tag is in the log, they might be
+rebased out or removed intentionally.  If you want a v1.0 tag then start with a clone
+of releases/v1.0 and search the log. Start with a clean clone of the release needed.
+In this example we will get v1.0.1 from the releases/v1.0 branch.
+``` shell
+cd /software/spack
+git clone --branch=releases/v1.0 https://github.com/spack/spack.git v1.0
+git pull
+git fetch origin
+git reset --hard 17d34285729c1bb39dfbdef09c5b78d88bb9e3f9
+```
+Follow the rest of the installation steps above, including moving the repo.  Going back
+to a point in time may involve the above steps in the package repo.
+
 ### Uninstall a package
 
 At times it may necessary to uninstall a package such as when there is a newer version, or when a package is no longer needed.  If a package is to be removed it should be removed from all environments and from the build cache.
