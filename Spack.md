@@ -35,18 +35,24 @@ is installed (it is not installed normally).
 ## Install gcc
 
 The main Spack build environment depends on an external GCC compiler, the system
-GCC 11.5.0 is available but for stability we will build GCC 13.4.0 with Spack
-as a separate environment, then refer to it in the main build environment.
+GCC 11.5.0 is available but for stability we will build GCC 13.4.0 and 12.5.0 with
+Spack as a separate environments, then refer to it in the main build environment.
 ``` shell
 cd /software/spack
-git clone --branch releases/v1.1 https://github.com/spack/spack.git gcc
+git clone --branch v1.1.1 --single-branch --shallow-since "2026-01-01" https://github.com/spack/spack.git gcc
 cd gcc
-source /software/spack/gcc/share/spack/setup-env.sh
+source share/spack/setup-env.sh
 spack repo set --destination /software/spack/gcc/repos --scope defaults builtin
 mkdir -p modules
 spack env create gcc13
 spack env activate gcc13
 spack add gcc@13.4.0
+spack concretize --force
+spack install
+spack env deactivate
+spack env create gcc12
+spack env activate gcc12
+spack add gcc@12.5.0
 spack concretize --force
 spack install
 ```
@@ -78,24 +84,28 @@ sudo su - spack
 cd
 rm -rf .spack
 ```
+The instructions here will freeze the environment at a specific tag/release in
+a detatched head state.
+Additionally, creating a local branch with 'git switch' will isolate any changes
+to config etc.
 
 Get the current version of Spack, and the local config files.
 ``` shell
 cd /software/spack
-git clone --branch releases/v1.1 https://github.com/spack/spack.git v1.1.1
+git clone --branch v1.1.1 --single-branch --shallow-since "2026-01-01" https://github.com/spack/spack.git v1.1.1
 git clone git@github.com:orca-accelerator/orca-config.git
 ```
 
-Set up the environment.
+Set up the environment and clone the packages repo (automatic with the environment).
 ``` shell
-source /software/spack/v1.1.1/share/spack/setup-env.sh
+cd v1.1.1
+git switch -c psu/202602 # or whatever is appropriate
+source share/spack/setup-env.sh
 # set the repo directory so ~/.spack is not used
 mkdir /software/spack/v1.1.1/repos
 spack repo set --destination /software/spack/v1.1.1/repos --scope defaults builtin
 spack env create prod
 spack env activate prod
-# The current installation does not use views
-# mkdir -p /software/spack/v1.1/view
 mkdir -p /software/spack/v1.1.1/modules
 cd /software/spack/v1.1.1/var/spack/environments/prod/
 cp /software/spack/orca-config/spack/v1.1.1/spack.yaml .
