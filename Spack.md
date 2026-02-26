@@ -13,18 +13,17 @@ Another part of this process is installing a current version of gcc in
 an external (to spack) location.  This needs to be done first.
 The bootstrap process is as follows:
 
-* [Install gcc](https://github.com/orca-accelerator/orca-config/wiki/Spack#install-gcc) using spack in a separate environment. 
-* [Install Spack](https://github.com/orca-accelerator/orca-config/wiki/Spack#install-spack) and copy spack.yaml from Git
-* create a Spack module for users access to build specialized packages.
+* [Install gcc](https://github.com/orca-accelerator/orca-config/wiki/Spack#install-gcc). 
+* [Install Spack](https://github.com/orca-accelerator/orca-config/wiki/Spack#install-spack) and copy spack.yaml from Git.
+* create a [Spack module](https://github.com/orca-accelerator/orca-config/wiki/Spack#Create-a-Spack-module) for user access to build specialized packages.
 
 Note: This document will not cover installing packages as "Docker" images to an OCI repo.
 
 ## Using Spack for a personal project
 
-Spack is available as a module, from there all the existing packages are available
-and any new ones necessary can be installed in your personal space (the module
-sets this up for you).  This also needs to be documented in the https://orca.pdx.edu
-web pages.
+Spack is available as a module, from there all the existing packages are available and any new ones necessary can be installed in your personal space (the module sets this up for you).
+
+Note: This also needs to be documented in the https://orca.pdx.edu web pages.
 
 ## System Config
 
@@ -113,7 +112,7 @@ spack concretize --force
 spack install
 spack module lmod refresh --delete-tree
 ```
-## Create a module for Spack
+## Create a Spack module
 
 A module to load spack is necessary to make it easier for users to
 install specialized packages without the help of administrators.
