@@ -4,7 +4,7 @@
 
 OpenXDMoD takes performance and usage data from the resources manager and scheduler, in our case Slurm, and aggregates the data into various tables in the database.  XDMoD uses different terms for the standard ELT (extract, load, transform) processes.  Collect is extract, shred is load, and ingest is transform.  Collection runs a script to extract data from Slurm using the 'sacct' command (see the collect script).  The xdmod-shredder takes the CSV text files from sacct and loads then to a staging database (mod_shredder).  xdmod-ingest uses the data from the shredder to build the data warehouse fact and dimension tables in the various other databases.
 
-Due to a feature of Slurm, start and end times can be the same.  During ingestion XDMoD does calculations on these times and will throw a division by zero error from the database.  To prevent that error, there is a custom Python script that is in the shred pipe line script to find elapsed time of zero and add 1 second to the end time.
+Due to a feature of Slurm, start and end times can be the same.  During ingestion XDMoD does calculations on these times and will throw a division by zero error from the database.  To prevent that error, there is a custom Python script (fix_elapsed.py) that is in the shred pipe line script to find elapsed time of zero and add 1 second to the end time.
 
 ## Docs
 [Open XDMoD](https://open.xdmod.org/11.0/)
@@ -19,6 +19,7 @@ cd /tmp
 wget https://releases.astral.sh/github/uv/releases/download/0.11.3/uv-x86_64-unknown-linux-gnu.tar.gz
 tar xf uv-x86_64-unknown-linux-gnu.tar.gz
 mv uv-x86_64-unknown-linux-gnu/* /usr/local/bin
+rmdir uv-x86_64-unknown-linux-gnu
 ```
 
 ### Directory structure
