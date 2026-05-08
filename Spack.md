@@ -128,22 +128,26 @@ We will be using llama-cpp in this example.
 
 Create a new repo directory in /software/spack/v1.1/repos.
 ``` shell
-mkdir /software/spack/v1.1/repos/repos/spack_repo/local
+mkdir /software/spack/v1.1.1/repos/repos/spack_repo/local
 ```
+
 Add the following to repo.yaml in that directory.
 ``` yaml
 repo:
   namespace: local
   api: v2.2
 ```
-Add the repo to Spack.
-``` shell
-spack repo add /software/spack/v1.1/repos/repos/spack_repo/local
-```
+
 Make a directory called packages in that new repo path.
 ```
-mkdir /software/spack/v1.1/repos/repos/spack_repo/local/packages
+mkdir /software/spack/v1.1.1/repos/repos/spack_repo/local/packages
 ```
+
+Add the repo to Spack.
+``` shell
+spack repo add /software/spack/v1.1.1/repos/repos/spack_repo/local
+```
+
 Copy any package files needed to that directory. Package descriptions 
 are in files called package.py in a directory that is the name of the package.
 Read the 
@@ -154,10 +158,10 @@ Using llama-cpp as our example we need to first get the develop branch of the sp
 ```
 git clone --branch=develop https://github.com/spack/spack-packages
 cd spack-packages
-cp -r repos/spack_repo/builtin/packages/llama_cpp /software/spack/v1.1/repos/repos/spack_repo/local/packages
+cp -r repos/spack_repo/builtin/packages/llama_cpp /software/spack/v1.1.1/repos/repos/spack_repo/local/packages
 # llama-cpp depends on ggml package which is not in the production 
 # package repo but still needs to be in the default builtin.
-cp -r repos/spack_repo/builtin/packages/ggml /software/spack/v1.1/repos/repos/spack_repo/builtin/packages
+cp -r repos/spack_repo/builtin/packages/ggml /software/spack/v1.1.1/repos/repos/spack_repo/builtin/packages
 ```
 
 <!-- 
