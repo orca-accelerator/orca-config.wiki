@@ -159,6 +159,7 @@ Using llama-cpp as our example we need to first get the develop branch of the sp
 git clone --branch=develop https://github.com/spack/spack-packages
 cd spack-packages
 cp -r repos/spack_repo/builtin/packages/llama_cpp /software/spack/v1.1.1/repos/repos/spack_repo/local/packages
+cp -r repos/spack_repo/builtin/packages/ollama /software/spack/v1.1.1/repos/repos/spack_repo/local/packages
 # llama-cpp depends on ggml package which is not in the production 
 # package repo but still needs to be in the default builtin.
 cp -r repos/spack_repo/builtin/packages/ggml /software/spack/v1.1.1/repos/repos/spack_repo/builtin/packages
