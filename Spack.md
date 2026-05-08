@@ -164,6 +164,17 @@ cp -r repos/spack_repo/builtin/packages/ollama /software/spack/v1.1.1/repos/repo
 # package repo but still needs to be in the default builtin.
 cp -r repos/spack_repo/builtin/packages/ggml /software/spack/v1.1.1/repos/repos/spack_repo/builtin/packages
 ```
+Then build the packages.
+``` shell
+sudo su - spack
+source /software/spack/v1.1.1/share/spack/setup-env.sh
+spack add llama-cpp~blas
+spack add ggml~blas
+spack add ollama
+spack install ggml~blas
+spack install llama-cpp~blas ollama
+spack module lmod refresh
+```
 
 <!-- 
 ## Future
